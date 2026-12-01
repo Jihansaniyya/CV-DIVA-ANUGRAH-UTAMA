@@ -37,43 +37,6 @@ class ListingAndExportTest extends TestCase
         }
     }
 
-    public function test_riwayat_dokumen_lebih_dari_50_dapat_ditelusuri_per_halaman(): void
-    {
-        $kontraktor = $this->userDenganPeran(RoleCode::KONTRAKTOR);
-        $project = Project::factory()->create();
-
-        foreach (range(1, 60) as $i) {
-            ReportDocument::create([
-                'project_id' => $project->id,
-                'user_id' => $kontraktor->id,
-                'tipe_laporan' => $i % 2 ? 'MINGGUAN' : 'BULANAN',
-                'format' => 'EXCEL',
-                'file_path' => "reports/{$project->id}/dok-{$i}.xlsx",
-                'file_name' => "dok-{$i}.xlsx",
-                'digenerate_pada' => now()->subMinutes(100 - $i),
-            ]);
-        }
-
-        $pertama = $this->actingAs($kontraktor)->getJson('/api/reports/documents?per_page=50')->assertOk();
-        $this->assertSame(60, $pertama->json('meta.total'));
-        $this->assertSame('dok-60.xlsx', $pertama->json('data.0.file_name'));
-
-        // Dokumen tertua tetap dapat dibuka di halaman berikutnya; tidak ada yang terhapus.
-        $kedua = $this->actingAs($kontraktor)->getJson('/api/reports/documents?per_page=50&page=2')->assertOk();
-        $this->assertCount(10, $kedua->json('data'));
-        $this->assertSame('dok-1.xlsx', $kedua->json('data.9.file_name'));
-        $this->assertSame(60, ReportDocument::count());
-
-        $this->assertSame(30, $this->actingAs($kontraktor)->getJson('/api/reports/documents?tipe=BULANAN')->json('meta.total'));
-        $this->actingAs($kontraktor)->getJson('/api/reports/documents?tipe=HARIAN')->assertStatus(422);
-        $this->actingAs($kontraktor)->getJson('/api/reports/documents?per_page=500')->assertStatus(422);
-
-        // Hanya Kontraktor yang mengakses laporan; dokumen proyek yang sudah dihapus tidak tampil.
-        $this->actingAs($this->userDenganPeran(RoleCode::QS))->getJson('/api/reports/documents')->assertForbidden();
-        $project->delete();
-        $this->assertSame(0, $this->actingAs($kontraktor)->getJson('/api/reports/documents')->json('meta.total'));
-    }
-
     public function test_pilihan_proyek_memuat_seluruh_proyek_walau_lebih_dari_100(): void
     {
         $qs = $this->userDenganPeran(RoleCode::QS);

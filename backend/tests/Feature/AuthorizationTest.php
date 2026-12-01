@@ -142,7 +142,6 @@ class AuthorizationTest extends TestCase
         $this->actingAs($admin)->deleteJson("/api/progress/{$progres}")->assertForbidden();
 
         $this->actingAs($admin)->getJson("/api/reports/weekly?project_id={$project->id}")->assertForbidden();
-        $this->actingAs($admin)->getJson('/api/reports/documents')->assertForbidden();
     }
 
     public function test_akun_nonaktif_ditolak_pada_seluruh_endpoint(): void

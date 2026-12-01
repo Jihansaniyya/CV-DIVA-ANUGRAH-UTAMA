@@ -65,7 +65,6 @@ class ReportTest extends TestCase
         $this->actingAs($qs)->getJson("/api/reports/monthly?project_id={$project->id}")->assertForbidden();
         $this->actingAs($qs)->getJson("/api/reports/final?project_id={$project->id}")->assertForbidden();
         $this->actingAs($qs)->postJson('/api/reports/export/final', ['project_id' => $project->id])->assertForbidden();
-        $this->actingAs($qs)->getJson('/api/reports/documents')->assertForbidden();
         $this->actingAs($qs)->postJson('/api/reports/export/excel', ['tipe' => 'MINGGUAN', 'project_id' => $project->id])->assertForbidden();
         $this->actingAs($qs)->getJson("/api/projects/{$project->id}/curve-s")->assertForbidden();
     }

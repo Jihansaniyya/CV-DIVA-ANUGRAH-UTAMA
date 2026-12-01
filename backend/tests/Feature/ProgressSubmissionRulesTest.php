@@ -581,6 +581,49 @@ class ProgressSubmissionRulesTest extends TestCase
         $this->assertNull($foto[1]->progress_detail_id);
     }
 
+    public function test_draf_dengan_foto_tanpa_pekerjaan_tidak_dapat_dikirim_sebelum_fotonya_dihapus(): void
+    {
+        [$galian, $besi] = $this->konteks['items'];
+        $qs = $this->konteks['qs'];
+        $id = $this->simpan([
+            'status' => 'DRAFT',
+            'lokasi' => 'Bontang',
+            'keterangan' => 'Galian dan pembesian.',
+            'details' => $this->duaPekerjaan(),
+            'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+            'photo_work_item_ids' => [$galian->id, $besi->id],
+        ])->assertCreated()->json('data.id');
+
+        // Pembesian dihapus dari draf: fotonya lepas dari pekerjaan, tetapi draf tetap boleh disimpan.
+        $this->actingAs($qs)->postJson("/api/progress/{$id}", ['details' => $this->detail(0, 8)])->assertOk();
+        $lepas = ProgressPhoto::where('progress_report_id', $id)->whereNull('progress_detail_id')->sole();
+
+        // Dikirim lewat tombol Kirim maupun lewat ubah draf: ditolak selama foto lepas masih ada.
+        $this->actingAs($qs)->patchJson("/api/progress/{$id}/submit")->assertStatus(422)->assertJsonValidationErrors('photos');
+        $this->actingAs($qs)->postJson("/api/progress/{$id}", ['status' => 'DIKIRIM'])->assertStatus(422)->assertJsonValidationErrors('photos');
+        $this->assertSame('DRAFT', ProgressReport::find($id)->status->value);
+
+        // Setelah foto lepas dihapus, laporan dapat dikirim dan semua fotonya bukti pekerjaan yang jelas.
+        $this->actingAs($qs)->deleteJson("/api/progress-photos/{$lepas->id}")->assertOk();
+        $this->actingAs($qs)->patchJson("/api/progress/{$id}/submit")->assertOk()->assertJsonPath('data.status', 'DIKIRIM');
+        $this->assertSame(0, ProgressPhoto::where('progress_report_id', $id)->whereNull('progress_detail_id')->count());
+    }
+
+    public function test_foto_tanpa_pasangan_pekerjaan_pada_laporan_multi_pekerjaan_tidak_dapat_langsung_dikirim(): void
+    {
+        // Lewat API langsung tanpa photo_work_item_ids, foto tidak dapat ditebak milik pekerjaan mana.
+        $this->simpan([
+            'status' => 'DIKIRIM',
+            'lokasi' => 'Bontang',
+            'keterangan' => 'Galian dan pembesian.',
+            'details' => $this->duaPekerjaan(),
+            'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+        ])->assertStatus(422)->assertJsonValidationErrors('photos');
+
+        $this->assertSame(0, ProgressReport::count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
     public function test_foto_untuk_pekerjaan_yang_tidak_dilaporkan_ditolak(): void
     {
         $this->simpan([

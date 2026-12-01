@@ -52,27 +52,6 @@ class ReportController extends Controller
         return response()->json(['data' => $this->reports->final($project)]);
     }
 
-    /** Daftar dokumen laporan yang pernah digenerate. */
-    public function documents(Request $request): AnonymousResourceCollection
-    {
-        $user = $request->user();
-        $request->validate(['tipe' => ['sometimes', Rule::enum(ReportType::class)]], [
-            'tipe.*' => 'Jenis laporan hanya Mingguan, Bulanan, atau Akhir.',
-        ]);
-
-        // Berpaginasi (bukan dipotong 50 data) agar dokumen lama tetap dapat ditelusuri per halaman.
-        $documents = ReportDocument::with(['project', 'user'])
-            ->whereHas('project', fn ($q) => $q->visibleTo($user))
-            ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
-            ->when($request->filled('tipe'), fn ($q) => $q->where('tipe_laporan', $request->string('tipe')))
-            ->orderByDesc('digenerate_pada')
-            ->orderByDesc('id')
-            ->paginate($this->perPage($request, 20))
-            ->withQueryString();
-
-        return ReportDocumentResource::collection($documents);
-    }
-
     /** Export laporan ke Excel (.xlsx) memakai Laravel Excel. */
     public function exportExcel(Request $request): JsonResponse
     {

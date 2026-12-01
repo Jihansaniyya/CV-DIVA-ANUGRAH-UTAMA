@@ -354,7 +354,11 @@ class ProgressService
         }
     }
 
-    /** Setiap pekerjaan yang dilaporkan wajib memiliki minimal satu foto bukti agar foto dapat ditelusuri ke progresnya. */
+    /**
+     * Foto adalah bukti per pekerjaan, jadi saat dikirim hubungannya harus dua arah: setiap pekerjaan
+     * memiliki minimal satu foto, dan setiap foto terkait ke pekerjaan yang dilaporkan. Foto yang lepas
+     * dari pekerjaannya (mis. pekerjaan barisnya diganti saat draf diubah) harus dihapus lebih dulu.
+     */
     private function assertFotoPerPekerjaan(ProgressReport $report): void
     {
         $tanpaFoto = $report->details()->whereDoesntHave('photos')->with('workItem')->get();
@@ -363,6 +367,15 @@ class ProgressService
             throw ValidationException::withMessages([
                 'photos' => 'Foto bukti pekerjaan "'.$tanpaFoto->pluck('workItem.uraian_pekerjaan')->implode('", "')
                     .'" belum diunggah. Setiap pekerjaan wajib memiliki minimal satu foto sebelum progres dikirim.',
+            ]);
+        }
+
+        $fotoLepas = $report->photos()->whereNull('progress_detail_id')->count();
+
+        if ($fotoLepas > 0) {
+            throw ValidationException::withMessages([
+                'photos' => 'Ada '.$fotoLepas.' foto yang belum terkait dengan pekerjaan mana pun. '
+                    .'Hapus foto tersebut sebelum progres dikirim agar setiap foto menjadi bukti pekerjaan yang jelas.',
             ]);
         }
     }
