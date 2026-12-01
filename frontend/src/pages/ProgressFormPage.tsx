@@ -503,6 +503,10 @@ export function ProgressFormPage() {
     })
 
     if (status === 'DIKIRIM') {
+      // Foto adalah bukti per pekerjaan: foto yang tidak terkait pekerjaan mana pun harus dihapus sebelum dikirim.
+      if (fotoTanpaBaris.length > 0) {
+        validasi.foto_tanpa_baris = `Hapus ${fotoTanpaBaris.length} foto yang belum terkait pekerjaan sebelum progres dikirim.`
+      }
       if (!lokasi.trim()) validasi.lokasi = 'Lokasi wajib diisi.'
       if (!keterangan.trim()) validasi.keterangan = 'Keterangan kegiatan hari ini wajib diisi.'
     }
@@ -809,13 +813,14 @@ export function ProgressFormPage() {
       {fotoTanpaBaris.length > 0 && (
         <Card
           title="Foto Belum Terkait Pekerjaan"
-          description="Foto berikut tersimpan pada draf ini tetapi pekerjaannya tidak ada pada baris Progres Pekerjaan. Hapus bila tidak diperlukan; foto baru diunggah pada baris pekerjaannya."
+          description="Foto berikut tersimpan pada draf ini tetapi pekerjaannya tidak ada pada baris Progres Pekerjaan. Progres tidak dapat dikirim sebelum foto ini dihapus; foto bukti baru diunggah pada baris pekerjaannya."
         >
           <DaftarFotoTersimpan
             foto={fotoTanpaBaris}
             menghapus={hapusFoto.isPending ? hapusFoto.variables : undefined}
             onHapus={(photoId) => hapusFoto.mutate(photoId)}
           />
+          {errors.foto_tanpa_baris && <p className="mt-2 text-[11px] font-medium text-danger">{errors.foto_tanpa_baris}</p>}
         </Card>
       )}
 
