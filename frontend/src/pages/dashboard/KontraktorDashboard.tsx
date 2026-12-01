@@ -1,9 +1,8 @@
 import { StatusBadge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { LegendaLevel } from '@/components/ui/LevelBar'
+import { LegendaLevel, RencanaRealisasiBar } from '@/components/ui/LevelBar'
 import { Pagination } from '@/components/ui/Pagination'
-import { ProgressBar } from '@/components/ui/ProgressBar'
 import { EmptyState } from '@/components/ui/State'
 import { Table, TableWrap, Td, Th } from '@/components/ui/Table'
 import type { DashboardData, DashboardProjectRow } from '@/types'
@@ -116,8 +115,7 @@ function MonitoringProyek({ proyek }: { proyek: DashboardProjectRow[] }) {
                         <StatusBadge status={baris.status} bertumpuk />
                       </Td>
                       <Td>
-                        <ProgressBar nilai={baris.progres_aktual} />
-                        <p className="mt-0.5 text-[11px] text-muted">Rencana {persen(baris.progres_rencana, 1)}</p>
+                        <RencanaRealisasiBar rencana={baris.progres_rencana} realisasi={baris.progres_aktual} />
                       </Td>
                       <Td align="right">
                         <TeksDeviasi nilai={baris.deviasi} />
@@ -139,9 +137,9 @@ function MonitoringProyek({ proyek }: { proyek: DashboardProjectRow[] }) {
                     </div>
                     <StatusBadge status={baris.status} bertumpuk />
                   </div>
-                  <ProgressBar nilai={baris.progres_aktual} />
+                  <RencanaRealisasiBar rencana={baris.progres_rencana} realisasi={baris.progres_aktual} />
                   <p className="text-[11px] text-muted">
-                    Rencana {persen(baris.progres_rencana, 1)} · Deviasi <TeksDeviasi nilai={baris.deviasi} />
+                    Deviasi <TeksDeviasi nilai={baris.deviasi} />
                   </p>
                 </li>
               ))}
@@ -226,7 +224,7 @@ export function KontraktorDashboard({ data }: { data: DashboardData }) {
         </div>
       </div>
 
-      {/* Empat kartu status membagi seluruh proyek; kartu Tertinggal adalah peringatan dari proyek berjalan, sengaja dipisah. */}
+      {/* Empat kartu status membagi seluruh proyek; kartu Terlambat adalah peringatan dari proyek berjalan, sengaja dipisah. */}
       <div className="flex flex-col gap-3 lg:flex-row lg:gap-0 xl:shrink-0">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex-[4]">
           {FILTER_STATUS.map((item) => (
@@ -246,7 +244,7 @@ export function KontraktorDashboard({ data }: { data: DashboardData }) {
           compact
           accent
           className="lg:flex-1"
-          label="Tertinggal"
+          label="Terlambat"
           value={jumlahTertinggal}
           icon={jumlahTertinggal > 0 ? AlertTriangle : CheckCircle2}
           tone={jumlahTertinggal > 0 ? 'danger' : 'neutral'}

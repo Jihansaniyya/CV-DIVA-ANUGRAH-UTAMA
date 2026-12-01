@@ -33,6 +33,8 @@ export function ProjectsPage() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const adminMode = punyaPeran('ADMIN')
+  // QS hanya melihat proyeknya sendiri, jadi kolom QS penanggung jawab tidak perlu ditampilkan.
+  const tampilQs = !punyaPeran('QS')
 
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(10)
@@ -162,7 +164,7 @@ export function ProjectsPage() {
                         <Th>Nama Proyek</Th>
                         <Th className="w-[15%]">Lokasi</Th>
                         <Th className="w-36">Tanggal</Th>
-                        <Th className="w-[11%]">QS</Th>
+                        {tampilQs && <Th className="w-[11%]">QS</Th>}
                         <Th className="w-40">Progres</Th>
                         <Th align="center" className="w-24">Status</Th>
                         <Th align="center" className="w-14">
@@ -189,7 +191,7 @@ export function ProjectsPage() {
                             <p className="whitespace-nowrap">Mulai: {tanggalSingkat(project.tanggal_mulai)}</p>
                             <p className="mt-0.5 whitespace-nowrap">Selesai: {tanggalSelesai(project)}</p>
                           </Td>
-                          <Td className="break-words text-muted">{project.qs?.name ?? '-'}</Td>
+                          {tampilQs && <Td className="break-words text-muted">{project.qs?.name ?? '-'}</Td>}
                           <Td>
                             <RencanaRealisasiBar rencana={project.total_bobot_rencana ?? 0} realisasi={project.progres_aktual ?? 0} />
                           </Td>
@@ -237,10 +239,12 @@ export function ProjectsPage() {
                             <dd className="inline">{tanggalSelesai(project)}</dd>
                           </div>
                         </div>
-                        <div>
-                          <dt className="inline">QS: </dt>
-                          <dd className="inline">{project.qs?.name ?? '-'}</dd>
-                        </div>
+                        {tampilQs && (
+                          <div>
+                            <dt className="inline">QS: </dt>
+                            <dd className="inline">{project.qs?.name ?? '-'}</dd>
+                          </div>
+                        )}
                       </dl>
                       <RencanaRealisasiBar
                         className="mt-3"
