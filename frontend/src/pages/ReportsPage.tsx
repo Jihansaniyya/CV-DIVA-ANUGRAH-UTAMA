@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/useToast'
 import { pesanError } from '@/lib/api'
 import { reportService, type ExportParams } from '@/services/reportService'
 import { rentangTanggal, romawi, tanggal, tanggalSingkat } from '@/utils/format'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { FileSearch, FileSpreadsheet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -27,7 +27,6 @@ const JENIS: { key: Jenis; label: string }[] = [
 
 export function ReportsPage() {
   const toast = useToast()
-  const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
 
   const jenisAwal = JENIS.find((item) => item.key === params.get('jenis'))?.key ?? 'mingguan'
@@ -78,10 +77,9 @@ export function ReportsPage() {
 
       return reportService.exportExcel(payload)
     },
-    onSuccess: async (dokumen) => {
+    onSuccess: (dokumen) => {
       toast.sukses('Laporan berhasil dibuat. Unduhan akan dimulai.')
       window.open(dokumen.url, '_blank', 'noopener')
-      await queryClient.invalidateQueries({ queryKey: ['report', 'documents'] })
     },
     onError: (error) => toast.gagal(pesanError(error)),
   })

@@ -27,7 +27,6 @@ export const qk = {
   reportWeekly: (id: number, periodId?: number) => ['report', 'weekly', id, periodId] as const,
   reportMonthly: (id: number, bulan: number) => ['report', 'monthly', id, bulan] as const,
   reportFinal: (id: number) => ['report', 'final', id] as const,
-  documents: (id?: number) => ['report', 'documents', id] as const,
 }
 
 /** Beranda selalu diambil ulang saat dibuka agar laporan terbaru langsung terlihat (bukan real-time). */
@@ -109,6 +108,3 @@ export const useFinalReport = (id: number | null) =>
     queryFn: () => reportService.final(id as number),
     enabled: Boolean(id),
   })
-
-export const useReportDocuments = (id?: number, page = 1) =>
-  useQuery({ queryKey: [...qk.documents(id), page], queryFn: () => reportService.documents({ project_id: id, page }) })
