@@ -3,7 +3,6 @@
 use App\Models\ProgressPhoto;
 use App\Services\ProgressService;
 use App\Services\ProjectStatusService;
-use App\Services\ReportDocumentService;
 use App\Services\ZonaWaktu;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -17,11 +16,6 @@ Artisan::command('inspire', function () {
 Artisan::command('proyek:sinkron-status', function (ProjectStatusService $status) {
     $this->info($status->sinkronkanSemua().' status proyek diperbarui.');
 })->purpose('Hitung ulang status proyek dari jadwal dan realisasi');
-
-Artisan::command('laporan:bersihkan', function (ReportDocumentService $documents) {
-    $hasil = $documents->bersihkan();
-    $this->info("{$hasil['duplikat']} dokumen duplikat dan {$hasil['yatim']} berkas tanpa riwayat dihapus.");
-})->purpose('Hapus dokumen laporan duplikat dan berkas laporan yang tidak tercatat');
 
 Artisan::command('foto:kompres', function (ProgressService $progress) {
     $diperkecil = 0;

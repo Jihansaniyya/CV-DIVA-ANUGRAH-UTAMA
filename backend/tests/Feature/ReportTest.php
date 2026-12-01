@@ -4,12 +4,12 @@ namespace Tests\Feature;
 
 use App\Enums\ProjectStatus;
 use App\Enums\RoleCode;
-use App\Models\ReportDocument;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
@@ -159,13 +159,14 @@ class ReportTest extends TestCase
 
         $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', [
             'tipe' => 'BULANAN', 'project_id' => $project->id, 'bulan_ke' => 1,
-        ])->assertCreated();
+        ])->assertOk()->assertDownload();
 
         $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', [
             'tipe' => 'MINGGUAN', 'project_id' => $project->id, 'period_id' => $periode->id,
-        ])->assertCreated();
+        ])->assertOk()->assertDownload();
 
-        $this->assertSame(2, ReportDocument::where('format', 'EXCEL')->count());
+        // Laporan langsung diunduh; tidak ada berkas yang disimpan di server.
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     public function test_kontraktor_hanya_melihat_progres_yang_sudah_dikirim(): void
@@ -196,27 +197,44 @@ class ReportTest extends TestCase
             ->postJson('/api/reports/export/excel', ['tipe' => 'HARIAN', 'project_id' => $project->id])
             ->assertStatus(422)
             ->assertJsonValidationErrors('tipe');
-
-        $this->assertSame(0, ReportDocument::count());
     }
 
-    public function test_export_excel_menghasilkan_dokumen(): void
+    public function test_export_excel_langsung_diunduh_sebagai_berkas_xlsx(): void
     {
         Storage::fake('public');
         $project = $this->konteks['project'];
         $periode = $project->periods()->where('urutan', 2)->firstOrFail();
 
-        $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', [
+        $respon = $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', [
             'tipe' => 'MINGGUAN',
             'project_id' => $project->id,
             'period_id' => $periode->id,
-        ])->assertCreated()->assertJsonPath('data.format', 'EXCEL');
+        ])->assertOk();
 
-        $dokumen = ReportDocument::where('format', 'EXCEL')->firstOrFail();
-        Storage::disk('public')->assertExists($dokumen->file_path);
-        $this->assertStringEndsWith('.xlsx', $dokumen->file_name);
+        $namaFile = $this->namaUnduhan($respon);
+        $this->assertStringEndsWith('.xlsx', $namaFile);
         // Jenis laporan di depan, lalu nama proyek.
-        $this->assertStringStartsWith('laporan-mingguan-'.Str::slug($this->konteks['project']->nama_proyek).'-', $dokumen->file_name);
+        $this->assertStringStartsWith('laporan-mingguan-'.Str::slug($project->nama_proyek).'-minggu-2-', $namaFile);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+
+        // Berkas yang diunduh adalah workbook Excel yang valid.
+        $buku = IOFactory::load($this->berkasUnduhan($respon));
+        $this->assertNotEmpty($buku->getSheetNames());
+    }
+
+    /** Nama berkas dari header Content-Disposition (dibaca frontend untuk menamai unduhan). */
+    private function namaUnduhan(TestResponse $respon): string
+    {
+        $header = (string) $respon->headers->get('content-disposition');
+        $this->assertSame(1, preg_match('/filename="?([^";]+)"?/', $header, $cocok), $header);
+
+        return $cocok[1];
+    }
+
+    /** Lokasi berkas sementara di balik respons unduhan, untuk dibuka dan diperiksa isinya. */
+    private function berkasUnduhan(TestResponse $respon): string
+    {
+        return $respon->baseResponse->getFile()->getPathname();
     }
 
     public function test_laporan_akhir_merekap_sampai_laporan_progres_terakhir(): void
@@ -308,24 +326,23 @@ class ReportTest extends TestCase
         $this->actingAs($this->kontraktor)
             ->postJson('/api/reports/export/final', ['project_id' => $project->id])
             ->assertStatus(422);
-        $this->assertSame(0, ReportDocument::count());
 
         $project->forceFill(['status' => ProjectStatus::SELESAI])->saveQuietly();
 
-        $this->actingAs($this->kontraktor)
+        $respon = $this->actingAs($this->kontraktor)
             ->postJson('/api/reports/export/final', ['project_id' => $project->id])
-            ->assertCreated()
-            ->assertJsonPath('data.format', 'EXCEL')
-            ->assertJsonPath('data.tipe_laporan', 'AKHIR');
+            ->assertOk()
+            ->assertDownload();
 
-        $dokumen = ReportDocument::where('tipe_laporan', 'AKHIR')->firstOrFail();
-        Storage::disk('public')->assertExists($dokumen->file_path);
-        $this->assertStringEndsWith('.xlsx', $dokumen->file_name);
-        $this->assertStringStartsWith('laporan-akhir-'.Str::slug($project->nama_proyek).'-s-d-m-ii-', $dokumen->file_name);
+        $namaFile = $this->namaUnduhan($respon);
+        $this->assertStringEndsWith('.xlsx', $namaFile);
+        $this->assertStringStartsWith('laporan-akhir-'.Str::slug($project->nama_proyek).'-s-d-m-ii-', $namaFile);
+        // Hanya foto progres yang ada di storage; laporan tidak ikut disimpan.
+        $this->assertSame([], Storage::disk('public')->allFiles('reports'));
 
         $reader = IOFactory::createReader('Xlsx');
         $reader->setIncludeCharts(true);
-        $buku = $reader->load(Storage::disk('public')->path($dokumen->file_path));
+        $buku = $reader->load($this->berkasUnduhan($respon));
 
         $this->assertSame([
             'Informasi Proyek', 'Rekap Mingguan', 'Rekap Bulanan', 'Rencana & Realisasi',
@@ -356,36 +373,17 @@ class ReportTest extends TestCase
         $this->assertStringContainsString('Keterangan foto: Pembesian kolom', $teks('Dokumentasi'));
     }
 
-    public function test_export_ulang_laporan_yang_sama_menggantikan_dokumen_sebelumnya(): void
+    public function test_export_berulang_tidak_menumpuk_berkas_di_server(): void
     {
         Storage::fake('public');
         $project = $this->konteks['project'];
         $periode = $project->periods()->orderBy('urutan')->firstOrFail();
         $payload = ['tipe' => 'MINGGUAN', 'project_id' => $project->id, 'period_id' => $periode->id];
 
-        $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', $payload)->assertCreated();
-        $pertama = ReportDocument::firstOrFail();
+        foreach (range(1, 3) as $_) {
+            $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', $payload)->assertOk()->assertDownload();
+        }
 
-        $this->travel(2)->seconds();
-        $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', $payload)->assertCreated();
-
-        $this->assertSame(1, ReportDocument::count());
-        Storage::disk('public')->assertMissing($pertama->file_path);
-        Storage::disk('public')->assertExists(ReportDocument::firstOrFail()->file_path);
-
-        // Periode lain tetap disimpan sebagai dokumen terpisah.
-        $mingguDua = $project->periods()->where('urutan', 2)->firstOrFail();
-        $this->actingAs($this->kontraktor)->postJson('/api/reports/export/excel', ['period_id' => $mingguDua->id] + $payload)->assertCreated();
-        $this->assertSame(2, ReportDocument::count());
-    }
-
-    public function test_perintah_bersihkan_menghapus_berkas_laporan_tanpa_riwayat(): void
-    {
-        Storage::fake('public');
-        Storage::disk('public')->put('reports/1/tertinggal.xlsx', 'x');
-
-        $this->artisan('laporan:bersihkan')->assertSuccessful();
-
-        Storage::disk('public')->assertMissing('reports/1/tertinggal.xlsx');
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 }

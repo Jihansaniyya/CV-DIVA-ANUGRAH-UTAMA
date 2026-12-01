@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Enums\ProjectStatus;
 use App\Enums\RoleCode;
 use App\Models\Project;
-use App\Models\ReportDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -158,15 +157,14 @@ class ListingAndExportTest extends TestCase
 
         $mulai = microtime(true);
         memory_reset_peak_usage();
-        $id = $this->actingAs($kontraktor)->postJson('/api/reports/export/final', ['project_id' => $project->id])
-            ->assertCreated()->json('data.id');
-        $path = ReportDocument::findOrFail($id)->file_path;
+        $path = $this->actingAs($kontraktor)->postJson('/api/reports/export/final', ['project_id' => $project->id])
+            ->assertOk()->assertDownload()->baseResponse->getFile()->getPathname();
         $detik = microtime(true) - $mulai;
         $memoriMb = memory_get_peak_usage(true) / 1048576;
         // Batas longgar untuk mendeteksi regresi besar; terukur ±9 detik dan ±85 MB pada mesin pengembangan.
         $this->assertLessThan(120, $detik);
 
-        $workbook = IOFactory::load(Storage::disk('public')->path($path));
+        $workbook = IOFactory::load($path);
         $this->assertSame(
             ['Informasi Proyek', 'Rekap Mingguan', 'Rekap Bulanan', 'Rencana & Realisasi', 'Kurva S', 'Dokumentasi', 'Rekapitulasi Akhir'],
             $workbook->getSheetNames(),

@@ -91,11 +91,6 @@ class Project extends Model
         return $this->hasMany(ProgressReport::class);
     }
 
-    public function reportDocuments(): HasMany
-    {
-        return $this->hasMany(ReportDocument::class);
-    }
-
     /** Urutan baku daftar proyek (halaman Proyek, pilihan proyek, dan Beranda): terbaru dibuat lebih dulu. */
     public function scopeTerbaru(Builder $query): Builder
     {
