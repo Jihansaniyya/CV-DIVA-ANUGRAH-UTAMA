@@ -4,10 +4,6 @@ export type ProjectStatus = 'BELUM_DIMULAI' | 'BERJALAN' | 'SELESAI' | 'TERLAMBA
 
 export type ReportStatus = 'DRAFT' | 'DIKIRIM'
 
-export type ReportType = 'MINGGUAN' | 'BULANAN' | 'AKHIR'
-
-export type ExportFormat = 'EXCEL' | 'WORD'
-
 export interface Role {
   id: number
   code: RoleCode
@@ -239,20 +235,6 @@ export interface ProgressReport {
   foto?: ProgressPhoto[]
   kendala?: ProgressIssue[]
   created_at: string | null
-}
-
-export interface ReportDocument {
-  id: number
-  project_id: number
-  nama_proyek: string | null
-  tipe_laporan: ReportType
-  format: ExportFormat
-  periode_mulai: string | null
-  periode_selesai: string | null
-  file_name: string
-  url: string
-  digenerate_pada: string | null
-  dibuat_oleh: string | null
 }
 
 export interface Paginated<T> {

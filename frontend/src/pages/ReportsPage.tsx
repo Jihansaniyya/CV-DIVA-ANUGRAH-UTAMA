@@ -77,9 +77,17 @@ export function ReportsPage() {
 
       return reportService.exportExcel(payload)
     },
-    onSuccess: (dokumen) => {
-      toast.sukses('Laporan berhasil dibuat. Unduhan akan dimulai.')
-      window.open(dokumen.url, '_blank', 'noopener')
+    onSuccess: ({ blob, namaFile }) => {
+      // Berkas tidak disimpan di server, jadi langsung disimpan ke perangkat lewat tautan sementara.
+      const url = URL.createObjectURL(blob)
+      const tautan = document.createElement('a')
+      tautan.href = url
+      tautan.download = namaFile
+      document.body.appendChild(tautan)
+      tautan.click()
+      tautan.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      toast.sukses('Laporan berhasil dibuat dan sedang diunduh.')
     },
     onError: (error) => toast.gagal(pesanError(error)),
   })
