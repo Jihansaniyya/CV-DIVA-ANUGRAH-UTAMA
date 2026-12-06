@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/Field'
 import { ConfirmDialog, Modal } from '@/components/ui/Modal'
 import { EmptyState, LoadingState } from '@/components/ui/State'
 import { Table, TableWrap, Td, Th } from '@/components/ui/Table'
-import { qk, useRoles, useUnits } from '@/hooks/queries'
+import { qk, useUnits } from '@/hooks/queries'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { errorValidasi, pesanError } from '@/lib/api'
@@ -17,13 +17,12 @@ import { useState, type FormEvent } from 'react'
 
 const SATUAN_KOSONG = { code: '', name: '' }
 
-/** Master data aplikasi: peran pengguna dan satuan pekerjaan. */
+/** Master data aplikasi: satuan pekerjaan. */
 export function SettingsPage() {
   const { user, punyaPeran } = useAuth()
   const toast = useToast()
   const queryClient = useQueryClient()
   const adminMode = punyaPeran('ADMIN')
-  const { data: roles, isLoading: memuatRoles } = useRoles()
   const { data: units, isLoading: memuatUnits } = useUnits()
 
   const [formSatuan, setFormSatuan] = useState(false)
@@ -124,33 +123,6 @@ export function SettingsPage() {
             <dd>{user?.role?.name ?? user?.role_code}</dd>
           </div>
         </dl>
-      </Card>
-
-      <Card title="Peran Pengguna" description="Hak akses aplikasi ditentukan oleh peran berikut." bodyClassName="pt-0">
-        {memuatRoles ? (
-          <LoadingState />
-        ) : !roles || roles.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <TableWrap>
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Kode</Th>
-                  <Th>Nama Peran</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {roles.map((role) => (
-                  <tr key={role.id}>
-                    <Td className="font-medium">{role.code}</Td>
-                    <Td className="text-muted">{role.name}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </TableWrap>
-        )}
       </Card>
 
       <Card

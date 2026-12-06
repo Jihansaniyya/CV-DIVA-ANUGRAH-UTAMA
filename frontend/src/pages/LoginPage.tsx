@@ -87,7 +87,7 @@ export function LoginPage() {
 
     const validasi: Record<string, string> = {}
     if (!email.trim()) validasi.email = 'Email wajib diisi.'
-    if (!password) validasi.password = 'Password wajib diisi.'
+    if (!password) validasi.password = 'Kata sandi wajib diisi.'
 
     if (Object.keys(validasi).length > 0) {
       setErrors(validasi)
@@ -188,9 +188,9 @@ export function LoginPage() {
 
             <LoginField
               id="login-password"
-              label="Password"
+              label="Kata Sandi"
               type={lihatSandi ? 'text' : 'password'}
-              placeholder="Password"
+              placeholder="Kata Sandi"
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value)
@@ -205,7 +205,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setLihatSandi((nilai) => !nilai)}
                   className="grid w-11 shrink-0 place-items-center text-muted hover:text-ink"
-                  aria-label={lihatSandi ? 'Sembunyikan password' : 'Tampilkan password'}
+                  aria-label={lihatSandi ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                 >
                   {lihatSandi ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
                 </button>
@@ -230,7 +230,7 @@ export function LoginPage() {
             </label>
 
             <Button type="submit" variant="secondary" block size="lg" loading={loading} className="mt-2">
-              Login
+              Masuk
             </Button>
           </form>
         </section>
