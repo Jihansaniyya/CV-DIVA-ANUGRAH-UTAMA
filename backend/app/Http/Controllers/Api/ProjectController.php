@@ -81,6 +81,7 @@ class ProjectController extends Controller
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
+        $data['kontraktor_pelaksana'] = Project::KONTRAKTOR_PELAKSANA;
 
         $project = Project::create($data);
 

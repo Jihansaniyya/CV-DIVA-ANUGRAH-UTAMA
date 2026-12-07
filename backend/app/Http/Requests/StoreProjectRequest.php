@@ -26,7 +26,6 @@ class StoreProjectRequest extends FormRequest
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'jangka_waktu_hari' => ['required', 'integer', 'min:1', 'max:3650'],
-            'kontraktor_pelaksana' => ['required', 'string', 'max:150'],
             'konsultan_pengawas' => ['required', 'string', 'max:150'],
             'nama_site_engineer' => ['required', 'string', 'max:120'],
             'nama_pelaksana_lapangan' => ['required', 'string', 'max:120'],
@@ -39,7 +38,7 @@ class StoreProjectRequest extends FormRequest
         return [
             'nama_proyek' => 'nama proyek', 'lokasi' => 'lokasi proyek',
             'tanggal_mulai' => 'tanggal mulai', 'tanggal_selesai' => 'tanggal selesai',
-            'qs_user_id' => 'QS penanggung jawab', 'kontraktor_pelaksana' => 'kontraktor pelaksana',
+            'qs_user_id' => 'QS penanggung jawab',
             'konsultan_pengawas' => 'konsultan pengawas', 'nama_site_engineer' => 'nama site engineer',
             'nomor_spk' => 'nomor SPK', 'sumber_dana' => 'sumber dana', 'tahun_anggaran' => 'tahun anggaran',
             'tanggal_spk' => 'tanggal SPK', 'jangka_waktu_hari' => 'jangka waktu',

@@ -20,7 +20,6 @@ class StoreUserRequest extends FormRequest
             'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'role_id' => ['required', 'exists:roles,id'],
-            'is_active' => ['boolean'],
         ];
     }
 
@@ -28,7 +27,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => 'nama', 'password' => 'kata sandi',
-            'role_id' => 'peran', 'is_active' => 'status akun', 'email' => 'email', 'phone' => 'nomor telepon',
+            'role_id' => 'peran', 'email' => 'email', 'phone' => 'nomor telepon',
         ];
     }
 }

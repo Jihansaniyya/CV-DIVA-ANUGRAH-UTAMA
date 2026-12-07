@@ -33,7 +33,8 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request): JsonResponse
     {
-        $user = User::create($request->validated());
+        // Akun baru selalu aktif; status diubah lewat tombol aktif/nonaktif.
+        $user = User::create([...$request->validated(), 'is_active' => true]);
 
         return response()->json([
             'message' => 'Pengguna berhasil ditambahkan.',

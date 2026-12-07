@@ -1,6 +1,5 @@
-import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { DatePicker, FieldWrap, Input, Select } from '@/components/ui/Field'
+import { DatePicker, Input, Select } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
 import { qk } from '@/hooks/queries'
 import { useToast } from '@/hooks/useToast'
@@ -27,7 +26,6 @@ const KOSONG: ProjectPayload = {
   tanggal_mulai: '',
   tanggal_selesai: '',
   jangka_waktu_hari: null,
-  kontraktor_pelaksana: 'CV. DIVA ANUGRAH UTAMA',
   konsultan_pengawas: '',
   nama_site_engineer: '',
   nama_pelaksana_lapangan: '',
@@ -62,7 +60,6 @@ export function ProjectFormModal({ open, project, onClose }: ProjectFormModalPro
             tanggal_mulai: project.tanggal_mulai,
             tanggal_selesai: project.tanggal_selesai,
             jangka_waktu_hari: project.jangka_waktu_hari,
-            kontraktor_pelaksana: project.kontraktor_pelaksana ?? '',
             konsultan_pengawas: project.konsultan_pengawas ?? '',
             nama_site_engineer: project.nama_site_engineer ?? '',
             nama_pelaksana_lapangan: project.nama_pelaksana_lapangan ?? '',
@@ -120,7 +117,6 @@ export function ProjectFormModal({ open, project, onClose }: ProjectFormModalPro
     if (!form.tanggal_selesai) validasiLokal.tanggal_selesai = 'Tanggal selesai wajib diisi.'
     if (!form.jangka_waktu_hari) validasiLokal.jangka_waktu_hari = 'Jangka waktu wajib diisi.'
     if (!form.qs_user_id) validasiLokal.qs_user_id = 'QS penanggung jawab wajib dipilih.'
-    if (!form.kontraktor_pelaksana?.trim()) validasiLokal.kontraktor_pelaksana = 'Kontraktor pelaksana wajib diisi.'
     if (!form.konsultan_pengawas?.trim()) validasiLokal.konsultan_pengawas = 'Konsultan pengawas wajib diisi.'
     if (!form.nama_site_engineer?.trim()) validasiLokal.nama_site_engineer = 'Nama site engineer wajib diisi.'
     if (!form.nama_pelaksana_lapangan?.trim()) validasiLokal.nama_pelaksana_lapangan = 'Nama pelaksana lapangan wajib diisi.'
@@ -222,20 +218,6 @@ export function ProjectFormModal({ open, project, onClose }: ProjectFormModalPro
             </option>
           ))}
         </Select>
-        {/* Status dihitung backend dari jadwal dan realisasi progres, tidak dipilih manual. */}
-        <FieldWrap label="Status Proyek" hint="Ditentukan otomatis dari tanggal pelaksanaan dan realisasi progres.">
-          <div className="flex min-h-10 items-center rounded-lg border border-line bg-surface px-3 py-2">
-            {project ? <StatusBadge status={project.status} /> : <span className="text-sm text-muted">Dihitung setelah proyek disimpan</span>}
-          </div>
-        </FieldWrap>
-        <Input
-          label="Kontraktor Pelaksana"
-          required
-          value={form.kontraktor_pelaksana ?? ''}
-          onChange={(event) => ubah('kontraktor_pelaksana', event.target.value)}
-          error={errors.kontraktor_pelaksana}
-          placeholder="Contoh: CV. DIVA ANUGRAH UTAMA"
-        />
         <Input
           label="Konsultan Pengawas"
           required

@@ -30,7 +30,6 @@ export interface ProjectPayload {
   tanggal_mulai: string
   tanggal_selesai: string
   jangka_waktu_hari?: number | null
-  kontraktor_pelaksana?: string | null
   konsultan_pengawas?: string | null
   nama_site_engineer?: string | null
   nama_pelaksana_lapangan?: string | null

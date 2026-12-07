@@ -35,7 +35,6 @@ class ProjectManagementTest extends TestCase
             'tanggal_mulai' => '2025-02-20',
             'tanggal_selesai' => '2025-04-02',
             'jangka_waktu_hari' => 45,
-            'kontraktor_pelaksana' => 'CV. DIVA ANUGRAH UTAMA',
             'konsultan_pengawas' => 'CV. AKMAL BERKAH ABADI',
             'nama_site_engineer' => 'Abdul Muiz, ST',
             'nama_pelaksana_lapangan' => "A'id Maghfur",
@@ -43,7 +42,8 @@ class ProjectManagementTest extends TestCase
             'keterangan' => 'Pekerjaan penutup parit sesuai SPK.',
         ]);
 
-        $response->assertCreated()->assertJsonPath('data.nama_proyek', 'Pembuatan Penutup Parit RT 09');
+        $response->assertCreated()->assertJsonPath('data.nama_proyek', 'Pembuatan Penutup Parit RT 09')
+            ->assertJsonPath('data.kontraktor_pelaksana', Project::KONTRAKTOR_PELAKSANA);
 
         $project = Project::firstOrFail();
 
@@ -53,7 +53,7 @@ class ProjectManagementTest extends TestCase
         $this->assertDatabaseHas('project_assignments', ['project_id' => $project->id, 'user_id' => $qs->id, 'peran' => 'QS']);
     }
 
-    public function test_kontraktor_konsultan_dan_site_engineer_wajib_diisi(): void
+    public function test_konsultan_dan_site_engineer_wajib_diisi(): void
     {
         $admin = $this->userDenganPeran(RoleCode::ADMIN);
 
@@ -62,7 +62,7 @@ class ProjectManagementTest extends TestCase
             'lokasi' => 'Bontang',
             'tanggal_mulai' => '2025-05-01',
             'tanggal_selesai' => '2025-05-31',
-        ])->assertStatus(422)->assertJsonValidationErrors(['kontraktor_pelaksana', 'konsultan_pengawas', 'nama_site_engineer']);
+        ])->assertStatus(422)->assertJsonValidationErrors(['konsultan_pengawas', 'nama_site_engineer']);
 
         $project = Project::factory()->create();
 

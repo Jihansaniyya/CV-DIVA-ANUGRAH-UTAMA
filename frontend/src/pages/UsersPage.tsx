@@ -327,15 +327,17 @@ export function UsersPage() {
               </option>
             ))}
           </Select>
-          <Select
-            label="Status Akun"
-            value={form.is_active ? '1' : '0'}
-            onChange={(event) => setForm({ ...form, is_active: event.target.value === '1' })}
-            error={errors.is_active}
-          >
-            <option value="1">Aktif</option>
-            <option value="0">Nonaktif</option>
-          </Select>
+          {diedit && (
+            <Select
+              label="Status Akun"
+              value={form.is_active ? '1' : '0'}
+              onChange={(event) => setForm({ ...form, is_active: event.target.value === '1' })}
+              error={errors.is_active}
+            >
+              <option value="1">Aktif</option>
+              <option value="0">Nonaktif</option>
+            </Select>
+          )}
         </form>
       </Modal>
 

@@ -15,6 +15,9 @@ class Project extends Model
 {
     use HasFactory, SoftDeletes;
 
+    /** Kontraktor pelaksana seluruh proyek; diisi otomatis oleh sistem, tidak diinput pengguna. */
+    public const KONTRAKTOR_PELAKSANA = 'CV. DIVA ANUGRAH UTAMA';
+
     protected $fillable = [
         'nama_proyek',
         'nomor_spk',
