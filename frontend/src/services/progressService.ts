@@ -32,7 +32,6 @@ export interface ProgressPayload {
   tanggal_laporan: string
   keterangan?: string | null
   lokasi?: string | null
-  cuaca?: string | null
   status?: 'DRAFT' | 'DIKIRIM'
   /** Identitas unik isian form; pengiriman ulang dengan nilai sama tidak membuat laporan ganda. */
   client_request_id?: string
@@ -56,7 +55,6 @@ function buatFormData(payload: ProgressPayload): FormData {
   // Selalu dikirim (boleh kosong) agar isian yang dikosongkan pada draf ikut tersimpan.
   form.append('keterangan', payload.keterangan ?? '')
   form.append('lokasi', payload.lokasi ?? '')
-  if (payload.cuaca) form.append('cuaca', payload.cuaca)
 
   form.append('details', JSON.stringify(payload.details))
   form.append('issues', JSON.stringify(payload.issues ?? []))

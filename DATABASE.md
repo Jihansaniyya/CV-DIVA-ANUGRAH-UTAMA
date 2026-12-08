@@ -111,7 +111,7 @@ tercatat pada `projects.qs_user_id` dan disinkronkan ke tabel ini.
 
 ### `progress_reports` (header laporan progres harian)
 `id`, `project_id` FK, `user_id` FK (QS pelapor), `period_id` FK nullable (diisi otomatis dari
-`tanggal_laporan`), `tanggal_laporan`, `keterangan`, `lokasi`, `cuaca`,
+`tanggal_laporan`), `tanggal_laporan`, `keterangan`, `lokasi`,
 `status` enum(`DRAFT`,`DIKIRIM`), `dikirim_pada`, `client_request_id` uuid nullable
 (unik per `user_id`; identitas isian form untuk idempotensi).
 

@@ -24,7 +24,7 @@ interface FileUploadProps {
 }
 
 const TIPE_DIIZINKAN = ['image/jpeg', 'image/jpg', 'image/png']
-const BATAS_CADANGAN: UploadLimits = { foto_maks_kb: 2048, foto_maks_jumlah: 10, total_maks_kb: 7680, pekerjaan_maks: 10, kendala_maks: 5 }
+const BATAS_CADANGAN: UploadLimits = { foto_maks_kb: 2048, foto_maks_jumlah: 10, total_maks_kb: 20480, pekerjaan_maks: 10, kendala_maks: 5 }
 
 const labelUkuran = (kb: number) => (kb >= 1024 ? `${Number((kb / 1024).toFixed(1)).toLocaleString('id-ID')} MB` : `${kb} KB`)
 

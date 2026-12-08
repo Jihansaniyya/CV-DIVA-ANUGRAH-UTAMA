@@ -121,7 +121,6 @@ class DummyProyekSelesaiSeeder extends Seeder
                     'tanggal_laporan' => $period->tanggal_selesai->toDateString(),
                     'keterangan' => 'Pekerjaan '.$period->nama_periode.' terlaksana sesuai rencana.',
                     'lokasi' => $project->lokasi,
-                    'cuaca' => 'Cerah berawan',
                     'status' => ReportStatus::DIKIRIM->value,
                     'details' => collect($rencana[$p])->map(fn ($row) => [
                         'work_item_id' => $row['work_item_id'],

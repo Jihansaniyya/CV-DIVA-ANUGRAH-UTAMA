@@ -226,7 +226,6 @@ export interface ProgressReport {
   tanggal_laporan: string
   keterangan: string | null
   lokasi: string | null
-  cuaca: string | null
   status: ReportStatus
   status_label: string
   dikirim_pada: string | null

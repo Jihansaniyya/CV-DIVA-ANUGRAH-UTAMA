@@ -283,7 +283,6 @@ class DummyProyekSeeder extends Seeder
                     'tanggal_laporan' => $tanggalLaporan->toDateString(),
                     'keterangan' => 'Realisasi pekerjaan '.$period->nama_periode.'.',
                     'lokasi' => $project->lokasi,
-                    'cuaca' => $p % 3 === 1 ? 'Hujan ringan' : 'Cerah berawan',
                     'status' => ReportStatus::DIKIRIM->value,
                     'details' => collect($rencana[$p])->map(fn ($row) => [
                         'work_item_id' => $row['work_item_id'],

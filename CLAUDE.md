@@ -27,8 +27,9 @@ npm run build
 Lingkungan pengembangan saat ini (diverifikasi 14 Okt 2026):
 
 - PHP CLI 8.5 (`C:\tools\php85`, `php.ini` di folder yang sama); `php artisan serve` dan `php artisan test`
-  memakai PHP ini. Batas unggah di `php.ini`: `upload_max_filesize` 2M, `post_max_size` 8M; aplikasi
-  menyesuaikan batas foto dengan nilai ini (`UploadLimitService`).
+  memakai PHP ini. Batas foto ditetapkan di `config/progres.php` (2 MB per foto, 10 foto, total 20 MB) dan
+  dibaca `UploadLimitService`, bukan dari `php.ini`. `php.ini` sengaja lebih longgar
+  (`upload_max_filesize` 3M, `post_max_size` 25M) agar penolakan selalu datang dari validasi Laravel.
 - MySQL 8.4.3 dari Laragon pada **127.0.0.1:3306**. Database pengembangan `cv_diva_anugrah_utama`,
   database pengujian `cv_diva_anugrah_utama_test` (diatur di `phpunit.xml`). Kredensial ada di `backend/.env`.
 - Zona waktu operasional `APP_TIMEZONE=Asia/Makassar` (WITA) dipakai untuk "hari ini" (`ZonaWaktu`);

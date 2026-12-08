@@ -19,7 +19,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  CloudSun,
   Expand,
   ImageOff,
   MapPin,
@@ -147,9 +146,6 @@ export function ProgressDetailPage() {
             </Info>
             <Info label="Lokasi Pekerjaan" icon={MapPin}>
               {laporan.lokasi ?? '-'}
-            </Info>
-            <Info label="Cuaca" icon={CloudSun}>
-              {laporan.cuaca ?? '-'}
             </Info>
             <Info label="Keterangan" className="sm:col-span-2">
               {laporan.keterangan ?? '-'}

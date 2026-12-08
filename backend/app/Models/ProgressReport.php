@@ -20,7 +20,6 @@ class ProgressReport extends Model
         'tanggal_laporan',
         'keterangan',
         'lokasi',
-        'cuaca',
         'status',
         'dikirim_pada',
         'client_request_id',

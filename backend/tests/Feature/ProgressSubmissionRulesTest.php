@@ -443,23 +443,53 @@ class ProgressSubmissionRulesTest extends TestCase
         });
     }
 
-    public function test_batas_unggah_mengikuti_konfigurasi_server(): void
+    public function test_batas_unggah_tetap_2_mb_dan_tidak_membaca_php_ini(): void
     {
-        $batas = new UploadLimitService;
-        config(['progres.foto_maks_kb' => 999999]);
-
         $data = $this->actingAs($this->konteks['qs'])->getJson('/api/progress/upload-limits')->assertOk()->json('data');
-        $php = $batas->iniKeKb((string) ini_get('upload_max_filesize'));
-        $this->assertSame($php > 0 ? $php : 999999, $data['foto_maks_kb']);
 
-        $this->assertSame(2048, $batas->iniKeKb('2M'));
-        $this->assertSame(8192, $batas->iniKeKb('8M'));
-        $this->assertSame(512, $batas->iniKeKb('512K'));
-        $this->assertSame(0, $batas->iniKeKb('0'));
+        $this->assertSame(2048, $data['foto_maks_kb']);
+        $this->assertSame(10, $data['foto_maks_jumlah']);
+        $this->assertSame(20480, $data['total_maks_kb']);
         $this->assertSame('2 MB', UploadLimitService::label(2048));
+
+        // Mengikuti config/progres.php, berapa pun nilai php.ini mesin yang menjalankannya.
+        config(['progres.foto_maks_kb' => 999999]);
+        $this->assertSame(999999, (new UploadLimitService)->fotoMaksKb());
 
         $kontraktor = $this->userDenganPeran(RoleCode::KONTRAKTOR);
         $this->actingAs($kontraktor)->getJson('/api/progress/upload-limits')->assertForbidden();
+    }
+
+    /** Boundary value analysis batas 2 MB (2048 KB) dan format foto, memakai batas sebenarnya. */
+    public function test_analisis_nilai_batas_ukuran_dan_format_foto(): void
+    {
+        // Satu pekerjaan hanya boleh tercatat sekali per tanggal; kasus yang ditolak tidak menyimpan apa pun.
+        $kirim = fn (UploadedFile $foto) => $this->simpan([
+            'status' => 'DRAFT',
+            'details' => $this->detail(0, 0.1),
+            'photos' => [$foto],
+        ]);
+
+        $kirim(UploadedFile::fake()->image('tepat-batas.jpg')->size(2048))->assertCreated();
+
+        // JPEG dan PNG kecil dalam satu laporan; setiap foto tetap divalidasi sendiri-sendiri.
+        $this->simpan([
+            'status' => 'DRAFT',
+            'details' => $this->detail(1, 0.1),
+            'photos' => [UploadedFile::fake()->image('kecil.jpeg')->size(50), UploadedFile::fake()->image('kecil.png')->size(50)],
+        ])->assertCreated();
+        $this->assertSame(3, ProgressPhoto::count());
+
+        $kirim(UploadedFile::fake()->image('lewat-batas.jpg')->size(2049))
+            ->assertStatus(422)->assertJsonPath('errors', fn ($e) => str_contains(json_encode($e), 'Ukuran foto maksimal 2 MB.'));
+
+        $kirim(UploadedFile::fake()->create('dokumen.pdf', 50, 'application/pdf'))
+            ->assertStatus(422)->assertJsonPath('errors', fn ($e) => str_contains(json_encode($e), 'Foto harus berformat JPG, JPEG, atau PNG.'));
+
+        $kirim(UploadedFile::fake()->create('foto.heic', 50, 'image/heic'))
+            ->assertStatus(422)->assertJsonPath('errors', fn ($e) => str_contains(json_encode($e), 'Foto harus berformat JPG, JPEG, atau PNG.'));
+
+        $this->assertSame(2, ProgressReport::count());
     }
 
     public function test_foto_kecil_dan_mendekati_batas_diterima(): void

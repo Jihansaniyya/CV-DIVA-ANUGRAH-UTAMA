@@ -85,7 +85,6 @@ class ProgressService
                     'tanggal_laporan' => $data['tanggal_laporan'],
                     'keterangan' => $data['keterangan'] ?? null,
                     'lokasi' => $lokasi,
-                    'cuaca' => $data['cuaca'] ?? null,
                     'status' => $status,
                     'dikirim_pada' => $status === ReportStatus::DIKIRIM->value ? now() : null,
                     'client_request_id' => $kunci,
@@ -157,10 +156,6 @@ class ProgressService
 
                 if (array_key_exists('lokasi', $data)) {
                     $report->lokasi = filled($data['lokasi']) ? $data['lokasi'] : $report->project->lokasi;
-                }
-
-                if (array_key_exists('cuaca', $data)) {
-                    $report->cuaca = $data['cuaca'];
                 }
 
                 $report->save();

@@ -40,7 +40,6 @@ trait ProgressReportRules
         return [
             'keterangan' => ['nullable', 'string'],
             'lokasi' => ['nullable', 'string', 'max:255'],
-            'cuaca' => ['nullable', 'string', 'max:50'],
             'status' => ['nullable', Rule::enum(ReportStatus::class)],
 
             'details' => [$detailWajib ? 'required' : 'sometimes', 'array', 'min:1', 'max:'.$batas->pekerjaanMaks()],

@@ -379,7 +379,6 @@ class ProjectSeeder extends Seeder
             'tanggal_laporan' => $tanggal,
             'keterangan' => $keterangan,
             'lokasi' => $project->lokasi,
-            'cuaca' => 'Cerah berawan',
             'status' => ReportStatus::DIKIRIM->value,
             'details' => $details,
         ];

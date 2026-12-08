@@ -3,32 +3,25 @@
 namespace App\Services;
 
 /**
- * Batas unggah foto progres yang benar-benar dapat diterima server.
+ * Batas unggah foto progres yang divalidasi Laravel dan ditampilkan di form progres.
  *
- * Batas aplikasi (config/progres.php) tidak boleh melebihi konfigurasi PHP: berkas yang lebih besar dari
- * `upload_max_filesize` dibuang PHP sebelum Laravel memprosesnya, dan permintaan yang lebih besar dari
- * `post_max_size` ditolak seluruhnya. Frontend memakai angka yang sama melalui endpoint batas unggah.
+ * Angka diambil dari config/progres.php, tidak dari php.ini, sehingga batas yang tertulis di halaman
+ * selalu sama dengan aturan validasi (bawaan 2 MB per foto). php.ini harus diatur lebih longgar
+ * (`upload_max_filesize` > foto_maks_kb, `post_max_size` > total_maks_kb) agar berkas yang terlalu
+ * besar tetap sampai ke Laravel dan ditolak dengan pesan yang jelas.
  */
 class UploadLimitService
 {
-    /** Cadangan untuk data form dan pembungkus multipart di luar isi berkas. */
-    public const CADANGAN_MULTIPART_KB = 256;
-
     /** Ukuran maksimal satu foto (KB). */
     public function fotoMaksKb(): int
     {
-        $aplikasi = (int) config('progres.foto_maks_kb', 5120);
-        $php = $this->iniKeKb((string) ini_get('upload_max_filesize'));
-
-        return $php > 0 ? min($aplikasi, $php) : $aplikasi;
+        return max((int) config('progres.foto_maks_kb', 2048), 1);
     }
 
+    /** Jumlah foto maksimal per pengiriman. */
     public function fotoMaksJumlah(): int
     {
-        $aplikasi = (int) config('progres.foto_maks_jumlah', 10);
-        $php = (int) ini_get('max_file_uploads');
-
-        return $php > 0 ? min($aplikasi, $php) : $aplikasi;
+        return max((int) config('progres.foto_maks_jumlah', 10), 1);
     }
 
     /** Jumlah baris pekerjaan maksimal per laporan progres. */
@@ -43,12 +36,10 @@ class UploadLimitService
         return max((int) config('progres.kendala_maks', 5), 1);
     }
 
-    /** Total ukuran foto dalam satu pengiriman (KB), setelah dikurangi cadangan multipart. 0 = tanpa batas. */
+    /** Total ukuran foto dalam satu pengiriman (KB). 0 = tanpa batas. */
     public function totalMaksKb(): int
     {
-        $post = $this->iniKeKb((string) ini_get('post_max_size'));
-
-        return $post > 0 ? max($post - self::CADANGAN_MULTIPART_KB, 0) : 0;
+        return max((int) config('progres.total_maks_kb', 20480), 0);
     }
 
     /** @return array{foto_maks_kb:int,foto_maks_jumlah:int,total_maks_kb:int,pekerjaan_maks:int,kendala_maks:int} */
@@ -61,25 +52,6 @@ class UploadLimitService
             'pekerjaan_maks' => $this->pekerjaanMaks(),
             'kendala_maks' => $this->kendalaMaks(),
         ];
-    }
-
-    /** "2M" -> 2048, "512K" -> 512, "1G" -> 1048576, "0" -> 0 (tanpa batas). */
-    public function iniKeKb(string $nilai): int
-    {
-        $nilai = trim($nilai);
-
-        if ($nilai === '' || $nilai === '0' || $nilai === '-1') {
-            return 0;
-        }
-
-        $angka = (float) $nilai;
-
-        return (int) floor(match (strtoupper(substr($nilai, -1))) {
-            'G' => $angka * 1024 * 1024,
-            'M' => $angka * 1024,
-            'K' => $angka,
-            default => $angka / 1024,
-        });
     }
 
     /** Contoh: 2048 -> "2 MB", 512 -> "512 KB". */

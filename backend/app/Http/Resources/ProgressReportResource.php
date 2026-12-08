@@ -20,7 +20,6 @@ class ProgressReportResource extends JsonResource
             'tanggal_laporan' => $this->tanggal_laporan?->toDateString(),
             'keterangan' => $this->keterangan,
             'lokasi' => $this->lokasi,
-            'cuaca' => $this->cuaca,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'dikirim_pada' => $this->dikirim_pada?->toIso8601String(),

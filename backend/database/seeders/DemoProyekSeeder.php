@@ -142,7 +142,6 @@ class DemoProyekSeeder extends Seeder
                     'tanggal_laporan' => $period->tanggal_selesai->toDateString(),
                     'keterangan' => 'Realisasi pekerjaan '.$period->nama_periode.'.',
                     'lokasi' => $project->lokasi,
-                    'cuaca' => 'Cerah berawan',
                     'status' => ReportStatus::DIKIRIM->value,
                     'details' => $items->map(fn ($item) => [
                         'work_item_id' => $item->id,
